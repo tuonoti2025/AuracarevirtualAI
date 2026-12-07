@@ -223,7 +223,7 @@ export default function AuraCareDemo() {
           </nav>
           <div className="tabs">
             <button className="tab active">{t("Live-puhelu")}</button>
-            <button className="tab ghost">AuraCare VMP Demo</button>
+            <button className="tab ghost">{t("AuraCare VMP Demo")}</button>
           </div>
 
           <div className="screen">
@@ -242,11 +242,12 @@ export default function AuraCareDemo() {
           </div>
           {error && <p role="alert" className="playback-error">{t(error)}</p>}
 
+          <p style={{fontSize:12, lineHeight:1.4}}>{t("Demo notice")}</p>
           <div className="controls">
-            <button onClick={()=>start("live")}  disabled={playing} className="pill live">Live</button>
+            <button onClick={()=>start("live")}  disabled={playing} className="pill live">{t("Live")}</button>
             <button onClick={()=>start("meds")}  disabled={playing} className="pill meds">{t("Lääkemuistutus")}</button>
             <button onClick={()=>start("drink")} disabled={playing} className="pill water">{t("Juomamuistutus")}</button>
-            <button onClick={() => stop("Keskeytetty")} className="pill stop">Stop</button>
+            <button onClick={() => stop("Keskeytetty")} className="pill stop">{t("Stop")}</button>
           </div>
         </main>
 
