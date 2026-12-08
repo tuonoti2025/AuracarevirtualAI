@@ -13,6 +13,20 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 const switchEnglish = () => fireEvent.click(screen.getByRole('button', { name: 'English' }));
 async function start(name) { await act(async () => fireEvent.click(screen.getByRole('button', { name, exact: true }))); }
+const sosButton = language => screen.getByRole('button', { name: language === 'en' ? 'HELP SOS' : 'APUA SOS' });
+
+test.each([
+  ['fi', 'Demohälytys', 'Todellista hälytystä ei lähetetty.', 'Palaa valmiustilaan'],
+  ['en', 'Demo alert', 'No real alert was sent.', 'Return to standby'],
+])('SOS is the %s default and simulates a dismissible alert', (language, title, message, dismiss) => {
+  render(<App />);
+  if (language === 'en') switchEnglish();
+  fireEvent.click(sosButton(language));
+  expect(screen.getByRole('heading', { name: title })).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent(message);
+  fireEvent.click(screen.getByRole('button', { name: dismiss }));
+  expect(sosButton(language)).toBeVisible();
+});
 test('restores three panels and translates the dashboard, settings and dynamic summary', () => {
   render(<App />);
   expect(screen.getByRole('heading', { name: 'Miksi AuraCare?' })).toBeInTheDocument();
@@ -37,7 +51,7 @@ test('Finnish video keeps original audio and returns to ready when it ends', asy
   expect(video.src).toMatch(/Laakemuistutus.mp4$/);
   expect(window.Audio).not.toHaveBeenCalled();
   fireEvent.ended(video);
-  expect(screen.getByRole('status')).toHaveTextContent('Valmis');
+  expect(sosButton('fi')).toBeVisible();
 });
 test('video rejection reports an error and unlocks retry', async () => {
   HTMLMediaElement.prototype.play.mockRejectedValueOnce(new Error('blocked'));
@@ -45,7 +59,7 @@ test('video rejection reports an error and unlocks retry', async () => {
   expect(screen.getByRole('alert')).toHaveTextContent('The video could not be played');
   expect(screen.getByRole('button', { name: 'Hydration reminder', exact: true })).toBeEnabled();
 });
-test.each([['live', 'Live'], ['meds', 'Medication reminder'], ['drink', 'Hydration reminder']])('English %s uses one continuous video with own sound and no loading poster', async (kind, name) => {
+test.each([['live', 'Conversation'], ['meds', 'Medication reminder'], ['drink', 'Hydration reminder']])('English %s uses one continuous video with own sound and no loading poster', async (kind, name) => {
   const { container } = render(<App />); switchEnglish(); await start(name);
   const video = container.querySelector('video');
   expect(video.src).toMatch('/media/' + englishVideoFiles[kind]);
@@ -56,22 +70,24 @@ test.each([['live', 'Live'], ['meds', 'Medication reminder'], ['drink', 'Hydrati
   fireEvent.ended(video);
   expect(screen.getByRole('status')).toHaveTextContent('Ready');
   expect(video.hasAttribute('src')).toBe(false);
-  expect(video.poster).toMatch('/logo.png');
+  expect(video).not.toBeVisible();
+  expect(sosButton('en')).toBeVisible();
 });
-test.each(['Live', 'Medication reminder', 'Hydration reminder'])('Stop and language switch halt uploaded English %s video sequence', async name => {
+test.each(['Conversation', 'Medication reminder', 'Hydration reminder'])('Stop and language switch halt uploaded English %s video sequence', async name => {
   const { container } = render(<App />); switchEnglish(); await start(name);
   const video = container.querySelector('video');
   fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
   fireEvent.ended(video);
   expect(video.hasAttribute('src')).toBe(false);
+  expect(sosButton('en')).toBeVisible();
   await start(name);
   fireEvent.click(screen.getByRole('button', { name: 'Suomi' }));
   fireEvent.ended(video);
   expect(video.hasAttribute('src')).toBe(false);
-  expect(screen.getByRole('status')).toHaveTextContent('Valmis');
+  expect(sosButton('fi')).toBeVisible();
 });
 
-test.each(['Live', 'Medication reminder', 'Hydration reminder'])('a failed %s video stops playback and allows retry', async name => {
+test.each(['Conversation', 'Medication reminder', 'Hydration reminder'])('a failed %s video stops playback and allows retry', async name => {
   const { container } = render(<App />); switchEnglish(); await start(name);
   const video = container.querySelector('video');
   fireEvent.error(video);
@@ -80,11 +96,41 @@ test.each(['Live', 'Medication reminder', 'Hydration reminder'])('a failed %s vi
   expect(screen.getByRole('button', { name, exact: true })).toBeEnabled();
 });
 
-test.each([['fi', 'Live'], ['fi', 'Lääkemuistutus'], ['fi', 'Juomamuistutus'], ['en', 'Live'], ['en', 'Medication reminder'], ['en', 'Hydration reminder']])('no captions are rendered during %s %s playback', async (language, name) => {
+test.each([['fi', 'Keskustelu'], ['fi', 'Lääkemuistutus'], ['fi', 'Juomamuistutus'], ['en', 'Conversation'], ['en', 'Medication reminder'], ['en', 'Hydration reminder']])('no captions are rendered during %s %s playback', async (language, name) => {
   const { container } = render(<App />);
   if (language === 'en') switchEnglish();
   await start(name);
   expect(container.querySelector('.speech-caption')).toBeNull();
   expect(container.querySelector('track')).toBeNull();
   expect(container.textContent).not.toMatch(/Hello Hilma|Thank you, Timo/);
+  expect(screen.queryByRole('button', { name: /SOS/ })).not.toBeInTheDocument();
+  fireEvent.ended(container.querySelector('video'));
+  expect(sosButton(language)).toBeVisible();
+  await start(name);
+  fireEvent.click(screen.getByRole('button', { name: language === 'fi' ? 'Lopeta' : 'Stop' }));
+  expect(sosButton(language)).toBeVisible();
+});
+
+test.each([
+  ['fi', 'Avaa käyttöpaneeli ›', 'Testaa lääkemuistutus', 'Kuittaa muistutus'],
+  ['fi', 'Avaa käyttöpaneeli ›', 'Testaa juomamuistutus', 'Kuittaa muistutus'],
+  ['en', 'Open control panel ›', 'Test medication reminder', 'Acknowledge reminder'],
+  ['en', 'Open control panel ›', 'Test hydration reminder', 'Acknowledge reminder'],
+])('a %s settings test opens playback and acknowledgement restores SOS (%s, %s)', async (language, open, reminder, acknowledge) => {
+  const { container } = render(<App />);
+  if (language === 'en') switchEnglish();
+  fireEvent.click(screen.getByRole('button', { name: open }));
+  const morning = language === 'fi' ? 'Aamu' : 'Morning';
+  fireEvent.change(screen.getByLabelText(morning), { target: { value: '09:30' } });
+  await start(reminder);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  const video = container.querySelector('video');
+  expect(video).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: acknowledge }));
+  expect(video).not.toBeVisible();
+  expect(video).not.toHaveAttribute('src');
+  expect(sosButton(language)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: open }));
+  expect(screen.getByLabelText(morning)).toHaveValue('09:30');
+  expect(localStorage.getItem('auracare.settings')).toBeNull();
 });

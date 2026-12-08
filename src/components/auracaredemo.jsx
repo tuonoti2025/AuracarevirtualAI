@@ -3,9 +3,6 @@ import "./auracaredemo.css";
 import { translator } from "../translations";
 import { useDemoPlayback } from "../playback";
 
-/* ------------ Vakiot ja polut ------------ */
-const BASE = process.env.PUBLIC_URL || "";
-const LOGO = `${BASE}/logo.png`;
 /* ------------ Asetukset (LocalStorage) ------------ */
 const STORAGE_KEY = "auracare.settings";
 const defaultSettings = {
@@ -25,15 +22,25 @@ function loadSettings() {
 function DashboardModal({ t, open, onClose, settings, onSave, onTestMeds, onTestDrink }) {
   const [draft, setDraft] = useState(settings);
 
-  useEffect(() => setDraft(settings), [open, settings]);
+  useEffect(() => setDraft(settings), [settings]);
 
   useEffect(() => {
-    function onKey(e){ if (e.key === "Escape") onClose(); }
+    function onKey(e){
+      if (e.key === "Escape") {
+        setDraft(settings);
+        onClose();
+      }
+    }
     if (open) window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, settings]);
 
   if (!open) return null;
+
+  function close() {
+    setDraft(settings);
+    onClose();
+  }
 
   function save(e){
     e.preventDefault();
@@ -41,7 +48,7 @@ function DashboardModal({ t, open, onClose, settings, onSave, onTestMeds, onTest
   }
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="dashboard-title" onClick={onClose}>
+    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="dashboard-title" onClick={close}>
       <div className="modal-box" onClick={(e)=>e.stopPropagation()}>
         <h3 id="dashboard-title" style={{marginTop:0}}>{t("Käyttöpaneeli")}</h3>
 
@@ -165,7 +172,7 @@ function DashboardModal({ t, open, onClose, settings, onSave, onTestMeds, onTest
 
           <div className="modal-actions">
             <button type="submit" className="pill">{t("Tallenna")}</button>
-            <button type="button" className="pill stop" onClick={onClose}>{t("Sulje")}</button>
+            <button type="button" className="pill stop" onClick={close}>{t("Sulje")}</button>
           </div>
         </form>
       </div>
@@ -180,6 +187,7 @@ export default function AuraCareDemo() {
   // Asetukset & dashboard
   const [settings, setSettings] = useState(loadSettings);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [demoAlert, setDemoAlert] = useState(false);
 
   const [language, setLanguage] = useState(() => window.AuraCareLanguage.get());
   const t = translator(language);
@@ -191,7 +199,13 @@ export default function AuraCareDemo() {
   }, []);
   function changeLanguage(value) {
     stop();
+    setDemoAlert(false);
     window.AuraCareLanguage.set(value);
+  }
+  function startActivity(kind) {
+    setDemoAlert(false);
+    setPanelOpen(false);
+    start(kind);
   }
   function saveSettings(s) {
     setSettings(s);
@@ -221,33 +235,60 @@ export default function AuraCareDemo() {
           <nav className="language-switch" aria-label={t("Kieli")}>
             {['fi', 'en'].map(value => <button key={value} type="button" lang={value} aria-label={value === 'fi' ? 'Suomi' : 'English'} aria-pressed={language === value} onClick={() => changeLanguage(value)}>{value.toUpperCase()}</button>)}
           </nav>
-          <div className="tabs">
-            <button className="tab active">{t("Live-puhelu")}</button>
-            <button className="tab ghost">{t("AuraCare VMP Demo")}</button>
-          </div>
-
-          <div className="screen">
-            <div className="badge" role="status">{t(label)}</div>
+          <div className={playing ? "screen" : "screen screen-standby"}>
+            {playing ? (
+              <div className="badge" role="status">{t(label)}</div>
+            ) : (
+              <div className="sos-view">
+                <h2 className="sos-brand">AuraCare</h2>
+                {demoAlert ? (
+                  <div className="sos-alert">
+                    <div role="status">
+                      <h3>{t("Demohälytys")}</h3>
+                      <p>{t("Avunpyyntö simuloitu. Todellista hälytystä ei lähetetty.")}</p>
+                    </div>
+                    <button className="pill sos-return" onClick={() => setDemoAlert(false)}>
+                      {t("Palaa valmiustilaan")}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="sos-action">
+                      <button className="sos-button" onClick={() => setDemoAlert(true)}>
+                        <span>{t("APUA")}</span>
+                        <strong>SOS</strong>
+                      </button>
+                      <p>{t("Paina tai sano ’Apua’")}</p>
+                      <small>{t("Ääniaktivointi ja poikkeavien äänien tunnistus ovat suunnitteilla.")}</small>
+                    </div>
+                    <div className="sos-ready" role="status">{t("Valmis")}</div>
+                  </>
+                )}
+              </div>
+            )}
             <video
               ref={videoRef}
               className="screen-video"
+              hidden={!playing}
               playsInline
               controls={false}
               onEnded={onVideoEnded}
               onError={onVideoError}
-              aria-label={t("Live-puhelu")}
+              aria-label={t(label)}
               preload="auto"
-              poster={playing ? undefined : LOGO}
             />
           </div>
           {error && <p role="alert" className="playback-error">{t(error)}</p>}
 
           <p style={{fontSize:12, lineHeight:1.4}}>{t("Demo notice")}</p>
           <div className="controls">
-            <button onClick={()=>start("live")}  disabled={playing} className="pill live">{t("Live")}</button>
-            <button onClick={()=>start("meds")}  disabled={playing} className="pill meds">{t("Lääkemuistutus")}</button>
-            <button onClick={()=>start("drink")} disabled={playing} className="pill water">{t("Juomamuistutus")}</button>
-            <button onClick={() => stop("Keskeytetty")} className="pill stop">{t("Stop")}</button>
+            <button onClick={() => startActivity("live")} disabled={playing} className="pill live">{t("Live")}</button>
+            <button onClick={() => startActivity("meds")} disabled={playing} className="pill meds">{t("Lääkemuistutus")}</button>
+            <button onClick={() => startActivity("drink")} disabled={playing} className="pill water">{t("Juomamuistutus")}</button>
+            {playing && <button onClick={() => stop()} className="pill stop">{t("Stop")}</button>}
+            {playing && label !== "Live-puhelu" && (
+              <button onClick={() => stop()} className="pill acknowledge">{t("Kuittaa muistutus")}</button>
+            )}
           </div>
         </main>
 
@@ -281,8 +322,8 @@ export default function AuraCareDemo() {
         onClose={()=>setPanelOpen(false)}
         settings={settings}
         onSave={saveSettings}
-        onTestMeds={()=>start("meds")}
-        onTestDrink={()=>start("drink")}
+        onTestMeds={() => startActivity("meds")}
+        onTestDrink={() => startActivity("drink")}
       />
     </>
   );

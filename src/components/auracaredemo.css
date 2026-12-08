@@ -358,3 +358,64 @@ body {
   .center .controls { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(0,1fr) auto; gap: 6px; }
   .center .controls .pill { min-width: 0; padding: 10px 8px; font-size: 11px; }
 }
+
+.screen.screen-standby {
+  height: auto;
+  min-height: clamp(330px, 62vh, 560px);
+  background: #773638;
+  border-color: #773638;
+}
+
+.sos-view {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: inherit;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 14px;
+  padding: clamp(14px, 3vh, 24px) 12px;
+  text-align: center;
+  color: #fff;
+}
+
+.sos-brand { margin: 0; font-size: 1.25rem; }
+.sos-action, .sos-alert { align-self: center; }
+.sos-action p { margin: 12px 0 4px; font-weight: 700; }
+.sos-action small { display: block; line-height: 1.4; }
+
+.sos-button {
+  box-sizing: border-box;
+  width: clamp(9rem, 32vh, 14rem);
+  max-width: 100%;
+  aspect-ratio: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #ffe6e3;
+  border-radius: 50%;
+  background: #c83b40;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.sos-button strong { font-size: clamp(2.75rem, 8vh, 4.25rem); line-height: 1; }
+.sos-ready { grid-row: 3; font-size: .875rem; }
+.sos-ready::before {
+  content: "";
+  display: inline-block;
+  width: .55rem;
+  height: .55rem;
+  margin-right: .4rem;
+  border-radius: 50%;
+  background: #83f0a9;
+}
+
+.sos-alert h3 { margin: 0; font-size: 1.5rem; }
+.sos-alert p { line-height: 1.45; }
+.pill.sos-return { min-height: 44px; background: #fff; color: #773638; }
+.pill.acknowledge { background: var(--accent2); grid-column: 1 / -1; }
+.desk-wrap .sos-view button:focus-visible { outline-color: #fff; }

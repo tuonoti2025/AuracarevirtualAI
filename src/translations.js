@@ -1,4 +1,11 @@
 const english = {
+  "APUA": "HELP",
+  "Paina tai sano ’Apua’": "Press or say ‘Help’",
+  "Ääniaktivointi ja poikkeavien äänien tunnistus ovat suunnitteilla.": "Voice activation and unusual sound detection are planned.",
+  "Demohälytys": "Demo alert",
+  "Avunpyyntö simuloitu. Todellista hälytystä ei lähetetty.": "Help request simulated. No real alert was sent.",
+  "Palaa valmiustilaan": "Return to standby",
+  "Kuittaa muistutus": "Acknowledge reminder",
   "Käyttöpaneeli": "Control panel",
   "💊 Lääkemuistutukset": "💊 Medication reminders",
   "Käytössä": "Enabled",
