@@ -1,4 +1,13 @@
 const english = {
+  "🆘 AuraCare myös arjen turvana?": "🆘 AuraCare also as everyday safety support?",
+  "Kehitteillä oleva ajatus on hyödyntää tavallista älypuhelinta tai tablettia myös avunpyyntölaitteena.": "A concept currently being explored is to use a regular smartphone or tablet also as a device for requesting help.",
+  "Mahdollisia toimintoja:": "Possible features:",
+  "Suuri SOS-painike valmiustilassa": "A large SOS button in standby view",
+  "Avunpyyntö puheella": "Asking for help by voice",
+  "Poikkeavien äänien ja kolahdusten tunnistaminen": "Detection of unusual sounds and impacts",
+  "Automaattinen vointikysely": "Automatic wellbeing check",
+  "Tarvittaessa ilmoitus läheiselle tai hoitajalle": "Notification to a family member or caregiver when needed",
+  "Toimintojen toteutettavuutta ja luotettavuutta on tarkoitus selvittää käytännön pilotoinnissa.": "The feasibility and reliability of these functions are intended to be explored in practical pilot testing.",
   "APUA": "HELP",
   "Paina tai sano ’Apua’": "Press or say ‘Help’",
   "Ääniaktivointi ja poikkeavien äänien tunnistus ovat suunnitteilla.": "Voice activation and unusual sound detection are planned.",

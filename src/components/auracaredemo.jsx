@@ -228,6 +228,19 @@ export default function AuraCareDemo() {
     <li>{t("Omaisille & hoivaan: selkeä näkymä tapahtumiin ja ilmoituksiin, hallinta yhdestä paikasta.")}</li>
     <li>{t("Tietosuoja kunnossa: vain välttämätön tieto, läpinäkyvä käsittely, GDPR-periaatteet.")}</li>
   </ul>
+  <section aria-labelledby="everyday-safety-title">
+    <h2 id="everyday-safety-title">{t("🆘 AuraCare myös arjen turvana?")}</h2>
+    <p>{t("Kehitteillä oleva ajatus on hyödyntää tavallista älypuhelinta tai tablettia myös avunpyyntölaitteena.")}</p>
+    <p>{t("Mahdollisia toimintoja:")}</p>
+    <ul>
+      <li>{t("Suuri SOS-painike valmiustilassa")}</li>
+      <li>{t("Avunpyyntö puheella")}</li>
+      <li>{t("Poikkeavien äänien ja kolahdusten tunnistaminen")}</li>
+      <li>{t("Automaattinen vointikysely")}</li>
+      <li>{t("Tarvittaessa ilmoitus läheiselle tai hoitajalle")}</li>
+    </ul>
+    <p>{t("Toimintojen toteutettavuutta ja luotettavuutta on tarkoitus selvittää käytännön pilotoinnissa.")}</p>
+  </section>
 </aside>
 
         {/* Keskiosa: “videopuhelu” */}
