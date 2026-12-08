@@ -1,15 +1,14 @@
 {
   "files": {
-    "main.css": "/AuracarevirtualAI/static/css/main.1e4ea9c6.css",
-    "main.js": "/AuracarevirtualAI/static/js/main.360625d1.js",
+    "main.css": "/AuracarevirtualAI/static/css/main.c28802e4.css",
+    "main.js": "/AuracarevirtualAI/static/js/main.dd4e0ce6.js",
     "static/js/453.e47593be.chunk.js": "/AuracarevirtualAI/static/js/453.e47593be.chunk.js",
     "index.html": "/AuracarevirtualAI/index.html",
-    "main.1e4ea9c6.css.map": "/AuracarevirtualAI/static/css/main.1e4ea9c6.css.map",
-    "main.360625d1.js.map": "/AuracarevirtualAI/static/js/main.360625d1.js.map",
+    "main.c28802e4.css.map": "/AuracarevirtualAI/static/css/main.c28802e4.css.map",
     "453.e47593be.chunk.js.map": "/AuracarevirtualAI/static/js/453.e47593be.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.1e4ea9c6.css",
-    "static/js/main.360625d1.js"
+    "static/css/main.c28802e4.css",
+    "static/js/main.dd4e0ce6.js"
   ]
 }
